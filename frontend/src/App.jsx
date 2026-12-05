@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import axios from 'axios'
 import './App.css'
 
-// const API_BASE_URL = 'http://127.0.0.1:8000/api/'
-const API_BASE_URL = 'http://localhost:8000/api/';
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  `http://${window.location.hostname}:8000/api/`
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -172,13 +173,26 @@ function App() {
     setActionError('')
     setAdminMessage({ type: '', text: '' })
 
+    if (!me?.has_room_allocation) {
+      setActionError(
+        'You must be allocated to a room before submitting a complaint.'
+      )
+      return
+    }
+
     try {
       await api.post('/complaints/', complaintForm)
       setComplaintForm({ title: '', description: '' })
       fetchComplaints()
     } catch (err) {
       if (!handleAuthError(err)) {
-        setActionError('Unable to submit complaint. Please check the form and try again.')
+        const detail = err?.response?.data?.detail
+        const nonFieldError = err?.response?.data?.non_field_errors?.[0]
+        setActionError(
+          detail ||
+          nonFieldError ||
+          'Unable to submit complaint. Please check the form and try again.'
+        )
       }
     }
   }
@@ -363,6 +377,11 @@ function App() {
             <div className="card-body">
               <h5 className="card-title">Create a Complaint</h5>
               {actionError && <div className="alert alert-warning">{actionError}</div>}
+              {!me?.has_room_allocation && (
+                <div className="alert alert-info">
+                  Your account is not allocated to a room yet. An admin or warden must allocate a room before you can submit complaints.
+                </div>
+              )}
               <form onSubmit={handleComplaintSubmit} className="row g-3">
                 <div className="col-12">
                   <label className="form-label">Title</label>
@@ -389,7 +408,11 @@ function App() {
                   />
                 </div>
                 <div className="col-12">
-                  <button type="submit" className="btn btn-primary">
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    disabled={!me?.has_room_allocation}
+                  >
                     Submit Complaint
                   </button>
                 </div>

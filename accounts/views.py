@@ -17,7 +17,8 @@ class ProfileView(APIView):
     def get(self, request):
         return Response({
             "email": request.user.email,
-            "role": request.user.role
+            "role": request.user.role,
+            "has_room_allocation": hasattr(request.user, "room_allocation"),
         })
 
 class AdminOnlyView(APIView):

@@ -144,3 +144,4 @@ RUN_PROJECT.md
 ```
 
 
+Demo account credentials are not stored in this guide. Create users locally through Django Admin.

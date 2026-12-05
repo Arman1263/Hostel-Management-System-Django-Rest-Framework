@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 from rest_framework import status
 from django.db import transaction
 from rest_framework.response import Response
+from rest_framework.exceptions import PermissionDenied
 from .models import RoomAllocation
 from .serializers import RoomAllocationSerializer
 
@@ -20,10 +21,29 @@ class RoomViewSet(ModelViewSet):
 
     def get_queryset(self):
         queryset = super().get_queryset()
+        if getattr(self.request.user, "role", None) == "WARDEN":
+            warden_hostel = getattr(self.request.user, "warden_hostel", None)
+            if warden_hostel is None:
+                return queryset.none()
+            queryset = queryset.filter(hostel=warden_hostel.hostel)
         hostel_id = self.request.query_params.get("hostel")
         if hostel_id:
             queryset = queryset.filter(hostel_id=hostel_id)
         return queryset
+
+    def perform_create(self, serializer):
+        if getattr(self.request.user, "role", None) == "WARDEN":
+            warden_hostel = getattr(self.request.user, "warden_hostel", None)
+            if warden_hostel is None or serializer.validated_data["hostel"] != warden_hostel.hostel:
+                raise PermissionDenied("You can only manage rooms in your assigned hostel")
+        serializer.save()
+
+    def perform_update(self, serializer):
+        if getattr(self.request.user, "role", None) == "WARDEN":
+            warden_hostel = getattr(self.request.user, "warden_hostel", None)
+            if warden_hostel is None or serializer.validated_data.get("hostel", serializer.instance.hostel) != warden_hostel.hostel:
+                raise PermissionDenied("You can only manage rooms in your assigned hostel")
+        serializer.save()
 
 
 class AllocateStudentAPIView(APIView):
@@ -51,6 +71,10 @@ class VacateStudentAPIView(APIView):
     def post(self, request, student_id):
         try:
             allocation = RoomAllocation.objects.get(student_id=student_id)
+            if getattr(request.user, "role", None) == "WARDEN":
+                warden_hostel = getattr(request.user, "warden_hostel", None)
+                if warden_hostel is None or allocation.room.hostel != warden_hostel.hostel:
+                    raise PermissionDenied("You can only vacate students in your assigned hostel")
             allocation.delete()
             return Response(
                 {"message": "Student vacated successfully"},

@@ -20,13 +20,18 @@
 
 services:
   backend:
-    image: armanshikalgar/hostel-backend:1.0
+    build: .
     container_name: hostel_backend
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+      gunicorn config.wsgi:application --bind 0.0.0.0:8000"
     ports:
       - "8000:8000"
+    volumes:
+      - ./db.sqlite3:/app/db.sqlite3
 
   frontend:
-    image: armanshikalgar/hostel-frontend:1.0
+    build: ./frontend
     container_name: hostel_frontend
     ports:
       - "3000:80"

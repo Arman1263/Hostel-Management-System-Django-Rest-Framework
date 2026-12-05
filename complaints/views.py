@@ -1,5 +1,6 @@
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import PermissionDenied
 from common.constants import UserRole
 from .models import Complaint
 from .serializers import ComplaintSerializer, ComplaintCreateSerializer
@@ -26,6 +27,8 @@ class ComplaintViewSet(ModelViewSet):
             return qs.filter(student=user)
 
         if user.role == UserRole.WARDEN:
+            if not hasattr(user, "warden_hostel"):
+                return qs.none()
             return qs.filter(hostel=user.warden_hostel.hostel)
 
         return qs.none()
@@ -33,5 +36,5 @@ class ComplaintViewSet(ModelViewSet):
     def perform_update(self, serializer):
         user = self.request.user
         if user.role not in [UserRole.WARDEN, UserRole.ADMIN]:
-            raise PermissionError("You cannot update complaints")
+            raise PermissionDenied("You cannot update complaints")
         serializer.save()
