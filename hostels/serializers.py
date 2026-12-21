@@ -8,6 +8,11 @@ class HostelSerializer(serializers.ModelSerializer):
         model = Hostel
         fields = ["id", "name", "address", "capacity", "is_active"]
 
+    def validate_capacity(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Hostel capacity must be greater than 0")
+        return value
+
 
 class WardenHostelAssignSerializer(serializers.ModelSerializer):
     class Meta:

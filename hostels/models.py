@@ -20,6 +20,14 @@ class Hostel(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(capacity__gt=0),
+                name="hostel_capacity_positive",
+            )
+        ]
+
     def __str__(self):
         return self.name
 

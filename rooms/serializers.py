@@ -13,6 +13,12 @@ class RoomSerializer(serializers.ModelSerializer):
     def validate_capacity(self, value):
         if value <= 0:
             raise serializers.ValidationError("Room capacity must be greater than 0")
+        if self.instance is not None:
+            occupancy = self.instance.allocations.count()
+            if value < occupancy:
+                raise serializers.ValidationError(
+                    f"Room capacity cannot be lower than current occupancy ({occupancy})"
+                )
         return value
 
 
@@ -24,6 +30,14 @@ class RoomAllocationSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         room = attrs["room"]
         student = attrs["student"]
+
+        request = self.context.get("request")
+        if request and getattr(request.user, "role", None) == "WARDEN":
+            warden_hostel = getattr(request.user, "warden_hostel", None)
+            if warden_hostel is None or room.hostel != warden_hostel.hostel:
+                raise serializers.ValidationError(
+                    "Wardens can only allocate rooms in their assigned hostel"
+                )
 
         # ensure user is student
         if student.role != UserRole.STUDENT:
