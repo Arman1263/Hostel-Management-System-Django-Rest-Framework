@@ -79,8 +79,8 @@ Requirements: Docker Desktop (or Docker Engine) with the Compose plugin.
 1. Clone the repository and enter its folder:
 
    ```bash
-   git clone https://github.com/Arman1263/Hostel-Management-DRF-Porject.git
-   cd Hostel-Management-DRF-Porject
+   git clone https://github.com/Arman1263/Hostel-Management-System-Django-Rest-Framework.git
+   cd Hostel-Management-System-Django-Rest-Framework
    ```
 
 2. Create your local environment file:
@@ -89,12 +89,13 @@ Requirements: Docker Desktop (or Docker Engine) with the Compose plugin.
    cp .env.example .env
    ```
 
-   On Windows PowerShell, use `Copy-Item .env.example .env`. Edit `.env` and replace `SECRET_KEY` and `POSTGRES_PASSWORD` with unique values.
+   On Windows PowerShell, use `Copy-Item .env.example .env`. Edit `.env` and replace `SECRET_KEY` and `POSTGRES_PASSWORD` with unique values. Set `SEED_ADMIN_PASSWORD` if you want to configure the demo admin password before startup.
 
-3. Build and start the services:
+3. Pull the published [backend image](https://hub.docker.com/r/armanshikalgar/hostel-backend) and [frontend image](https://hub.docker.com/r/armanshikalgar/hostel-frontend), then start the services:
 
    ```bash
-   docker compose up --build
+   docker compose pull
+   docker compose up --no-build -d
    ```
 
 | Service | Local address |
@@ -104,7 +105,16 @@ Requirements: Docker Desktop (or Docker Engine) with the Compose plugin.
 | API health check | <http://localhost:8000/api/health/> |
 | Django admin | <http://localhost:8000/admin/> |
 
-Compose starts PostgreSQL, applies migrations, and creates local sample data. Seeded accounts have no usable passwords by default. To set a local admin password after startup, run `docker compose exec backend python manage.py changepassword admin@hostel.local`; optional seed passwords can also be supplied through the ignored `.env` file. Stop the services with `Ctrl+C`; run `docker compose down` to remove containers while keeping the database volume. **Do not use this development startup flow in production.**
+Compose starts PostgreSQL, applies migrations, creates fake demo records, collects static files, and starts the API and dashboard. To inspect startup output and confirm the containers are running:
+
+```bash
+docker compose ps
+docker compose logs -f backend
+```
+
+Press `Ctrl+C` to stop following the logs; the detached containers keep running. Verify the API at <http://localhost:8000/api/health/>; it should return `{"status":"ok"}`. In Windows PowerShell, you can check with `Invoke-RestMethod http://localhost:8000/api/health/`.
+
+The seeded admin email is `admin@hostel.local`. Set `SEED_ADMIN_PASSWORD` in `.env`, or set a password after startup with `docker compose exec backend python manage.py changepassword admin@hostel.local`. Stop the services with `docker compose down`; this keeps the database volume. Use `docker compose down -v` only when you also want to delete that volume. **This is a fake-data-only demo; never use it with real student, hostel, or complaint data. Docker Hub distributes the images but does not run the application.**
 
 ### Option B: Run the backend and frontend separately
 
