@@ -14,7 +14,7 @@ Role-based hostel management built with **Django REST Framework**, **React**, an
   <img src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL" />
 </p>
 
-[Features](#-features) · [Screenshots](#-screenshots) · [Architecture](#-architecture) · [Run locally](#-quick-start) · [Tests](#-tests)
+[Features](#-features) · [Screenshots](#-screenshots) · [Architecture](#-architecture) · [Run locally](RUN_LOCALLY.md) · [Tests](#-tests)
 
 </div>
 
@@ -104,7 +104,7 @@ Requirements: Docker Desktop (or Docker Engine) with the Compose plugin.
 | API health check | <http://localhost:8000/api/health/> |
 | Django admin | <http://localhost:8000/admin/> |
 
-Compose starts PostgreSQL, applies migrations, and creates local demo data. Stop the services with `Ctrl+C`; run `docker compose down` to remove containers while keeping the database volume. **Do not use the demo accounts or this development startup flow in production.** The current backend startup runs the seed command, which resets demo-account passwords when the service starts.
+Compose starts PostgreSQL, applies migrations, and creates local sample data. Seeded accounts have no usable passwords by default. To set a local admin password after startup, run `docker compose exec backend python manage.py changepassword admin@hostel.local`; optional seed passwords can also be supplied through the ignored `.env` file. Stop the services with `Ctrl+C`; run `docker compose down` to remove containers while keeping the database volume. **Do not use this development startup flow in production.**
 
 ### Option B: Run the backend and frontend separately
 
@@ -145,6 +145,7 @@ Requirements: Python 3.12 and Node.js 20 or newer.
    ```bash
    python manage.py migrate
    python manage.py seed_hostel_data
+   python manage.py changepassword admin@hostel.local
    python manage.py runserver
    ```
 
@@ -158,7 +159,7 @@ Requirements: Python 3.12 and Node.js 20 or newer.
 
    Open the Vite URL printed in the terminal (normally <http://localhost:5173>). The API is available at <http://127.0.0.1:8000>.
 
-The seed command creates local sample users and data. Its credentials are development-only; never reuse them in a public deployment.
+The seed command creates local sample users and data without built-in passwords. Set optional `SEED_ADMIN_PASSWORD`, `SEED_WARDEN_PASSWORD`, or `SEED_STUDENT_PASSWORD` values in your untracked `.env`, or set passwords through Django Admin. Never reuse development credentials in a public deployment.
 
 ## 🔌 API overview
 

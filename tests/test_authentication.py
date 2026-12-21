@@ -114,13 +114,35 @@ def test_health_endpoint_is_public(api_client):
     assert response.json() == {"status": "ok"}
 
 
-def test_seed_command_is_idempotent(db):
+def test_seed_command_is_idempotent_without_default_passwords(db, monkeypatch):
+    for variable in (
+        "SEED_ADMIN_EMAIL",
+        "SEED_ADMIN_PASSWORD",
+        "SEED_WARDEN_PASSWORD",
+        "SEED_STUDENT_PASSWORD",
+    ):
+        monkeypatch.delenv(variable, raising=False)
+
     call_command("seed_hostel_data")
     call_command("seed_hostel_data")
 
-    assert User.objects.filter(email="admin@hostel.local").count() == 1
+    admin = User.objects.get(email="admin@hostel.local")
+    assert admin.role == UserRole.ADMIN
+    assert admin.is_superuser
+    assert not admin.has_usable_password()
     assert User.objects.filter(email="warden@hostel.local").count() == 1
     assert User.objects.filter(email="student@hostel.local").count() == 1
+
+
+def test_seed_command_uses_configured_admin_credentials(db, monkeypatch):
+    monkeypatch.setenv("SEED_ADMIN_EMAIL", "configured.admin@example.test")
+    monkeypatch.setenv("SEED_ADMIN_PASSWORD", "test-only-seed-password")
+
+    call_command("seed_hostel_data")
+
+    admin = User.objects.get(email="configured.admin@example.test")
+    assert admin.check_password("test-only-seed-password")
+    assert admin.is_superuser
 
 
 @pytest.mark.parametrize(
