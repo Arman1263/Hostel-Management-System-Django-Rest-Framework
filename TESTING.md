@@ -2,7 +2,7 @@
 
 Run `pytest` to execute the tests and report coverage for the accounts, hostels, rooms, complaints, common, and config packages.
 
-Latest run: **113 passed, 1 skipped, 76% total package coverage** on local SQLite. The only skipped test is the PostgreSQL row-locking concurrency check. The Compose/PostgreSQL run completed with **114 passed** and exercised that concurrency case.
+Latest run: **114 passed, 1 skipped, 76% total package coverage** on local SQLite. The only skipped test is the PostgreSQL row-locking concurrency check. The Compose/PostgreSQL run completed with **115 passed** and exercised that concurrency case.
 
 ## Covered
 
@@ -23,4 +23,4 @@ Tests use independent database fixtures; no test relies on another test's state 
 
 ## Bugs uncovered
 
-No new application behavior bugs were uncovered by this test suite. The suite asserts the current API behavior and does not change application code.
+The pagination warning during the hostel-list test showed that this endpoint had no deterministic ordering. With pagination enabled, that could cause records to move between pages. It is fixed by ordering hostels by primary key, covered by a regression test, and committed separately from the pytest suite.

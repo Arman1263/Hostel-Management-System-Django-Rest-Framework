@@ -44,6 +44,16 @@ def test_admin_can_create_and_update_hostels(api_client, admin):
     assert Hostel.objects.filter(pk=hostel_id).exists()
 
 
+def test_hostel_list_uses_stable_ordering(api_client, admin, hostel, other_hostel):
+    api_client.force_authenticate(user=admin)
+
+    response = api_client.get("/api/hostels/")
+    returned_ids = [item["id"] for item in response.data["results"]]
+
+    assert response.status_code == 200
+    assert returned_ids == sorted(returned_ids)
+
+
 def test_admin_can_delete_hostels(api_client, admin, hostel):
     api_client.force_authenticate(user=admin)
 

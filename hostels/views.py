@@ -14,7 +14,7 @@ from .serializers import WardenHostelAssignSerializer
 
 # Create your views here.
 class HostelViewSet(ModelViewSet):
-    queryset = Hostel.objects.all()
+    queryset = Hostel.objects.order_by("pk")
     serializer_class = HostelSerializer
     permission_classes = [IsAdmin]
 
