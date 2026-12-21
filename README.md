@@ -140,6 +140,22 @@ Most endpoints require `Authorization: Bearer <access-token>`.
 
 Accepted complaint statuses are `OPEN`, `IN_PROGRESS`, and `RESOLVED`.
 
+## Running tests
+
+Install dependencies with `python -m pip install -r requirements.txt`, then run the test suite and coverage report with:
+
+```bash
+pytest
+```
+
+By default, local tests use a temporary SQLite test database. To run against PostgreSQL using the Compose service:
+
+```bash
+docker compose run --rm backend pytest
+```
+
+The PostgreSQL run includes the row-locking concurrency test; it is skipped on SQLite because SQLite does not provide `select_for_update` row locks.
+
 ## 🗂️ Project layout
 
 ```text

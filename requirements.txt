@@ -13,5 +13,8 @@ PyJWT==2.10.1
 python-dotenv==1.2.1
 pytz==2025.2
 PyYAML==6.0.3
+pytest==8.3.5
+pytest-cov==6.0.0
+pytest-django==4.11.1
 sqlparse==0.5.5
 tzdata==2025.3
