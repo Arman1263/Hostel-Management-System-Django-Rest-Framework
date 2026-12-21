@@ -2,174 +2,218 @@
 
 # 🏨 Hostel Management System
 
-### A smarter way to manage hostel operations
+### One dashboard for hostel operations
 
-Role-based hostel management powered by **Django REST Framework** and **React**.
+Role-based hostel management built with **Django REST Framework**, **React**, and **PostgreSQL**.
 
 <p>
   <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12" />
   <img src="https://img.shields.io/badge/Django-6.0-092E20?logo=django&logoColor=white" alt="Django 6" />
   <img src="https://img.shields.io/badge/DRF-3.16-red?logo=django&logoColor=white" alt="Django REST Framework" />
   <img src="https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white" alt="React 19" />
+  <img src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL" />
 </p>
 
-<p>
-  <a href="#screenshots">Explore the dashboard</a> ·
-  <a href="RUN_LOCALLY.md">Run locally</a> ·
-  <a href="#api-at-a-glance">API overview</a>
-</p>
+[Features](#-features) · [Screenshots](#-screenshots) · [Architecture](#-architecture) · [Run locally](#-quick-start) · [Tests](#-tests)
 
 </div>
 
 ---
 
-## ✨ What you can do
+## ✨ Features
 
-- **Manage accounts by role** — Admin, Warden, and Student accounts with JWT authentication.
-- **Organize hostels and rooms** — Create hostels, assign wardens, and manage room capacity.
-- **Allocate students** — Assign students to rooms while checking capacity and hostel permissions.
-- **Handle complaints** — Students submit complaints; wardens track and update their status.
-- **Work through a dashboard** — A React interface for signing in and completing key complaint workflows.
+- **Role-based access:** separate Admin, Warden, and Student permissions, with JWT authentication.
+- **Hostel and room management:** create hostels, assign wardens, manage rooms, and enforce room capacity.
+- **Student allocations:** allocate and vacate rooms while checking availability and allocation rules.
+- **Complaint workflow:** students submit and track complaints; wardens manage complaints for their assigned hostel.
+- **Additional modules:** meals and announcements.
+- **Responsive dashboard:** React interface for role-specific hostel operations.
 
-## 👥 Role overview
-
-| Role | Main responsibilities |
+| Role | Main capabilities |
 |---|---|
-| **Admin** | Manage accounts, hostels, wardens, rooms, and room allocations |
-| **Warden** | View complaints for the assigned hostel and update complaint status |
-| **Student** | Submit complaints after being allocated to a room and view their complaints |
+| **Admin** | Manage accounts, hostels, wardens, rooms, and allocations |
+| **Warden** | View assigned-hostel complaints and update their status |
+| **Student** | View their own information and submit or track complaints |
 
 ## 📸 Screenshots
 
 <p align="center">
-  <img src="screenshots/admin_panel.png" width="32%" alt="Admin dashboard showing complaint and account management" />
-  <img src="screenshots/student_panel.png" width="32%" alt="Student dashboard showing the complaint form and complaint history" />
-  <img src="screenshots/warden_panel.png" width="32%" alt="Warden dashboard showing hostel complaints and status actions" />
+  <img src="screenshots/admin_panel.png" width="32%" alt="Admin dashboard" />
+  <img src="screenshots/warden_panel.png" width="32%" alt="Warden complaint dashboard" />
+  <img src="screenshots/student_panel.png" width="32%" alt="Student dashboard" />
 </p>
 
-<p align="center">
-  <sub>Admin · Student · Warden</sub>
-</p>
+<p align="center"><sub>Admin · Warden · Student</sub></p>
 
-## 🧰 Built with
+## 🏗️ Architecture
 
-| Backend | Frontend | Data & authentication |
-|---|---|---|
-| Python 3.12, Django 6, Django REST Framework | React 19, Vite, Bootstrap, Axios | PostgreSQL in Docker, SQLite fallback, Simple JWT |
+```mermaid
+flowchart LR
+    Browser["User browser"]
+    UI["React 19 + Vite<br/>Dashboard"]
+    API["Django + DRF<br/>REST API"]
+    Auth["JWT authentication<br/>Role-based permissions"]
+    Data["PostgreSQL"]
 
-## 🚀 Run from a fresh clone
-
-### Docker (recommended)
-
-1. Copy `.env.example` to `.env`, then set a strong `SECRET_KEY` and `POSTGRES_PASSWORD`. Never commit `.env`.
-
-2. Start PostgreSQL, Django, and React:
-
-```bash
-docker compose up --build
+    Browser --> UI
+    UI -->|"JSON REST API + JWT"| API
+    API --> Auth
+    Auth --> Data
 ```
 
-| Service | URL |
+The frontend communicates with the API using JSON and JWT bearer tokens. Django applies role and ownership permissions before accessing application data.
+
+| Layer | Technologies |
+|---|---|
+| **Frontend** | React 19, Vite, Bootstrap, Axios |
+| **Backend** | Python 3.12, Django 6, Django REST Framework, Simple JWT |
+| **Data** | PostgreSQL for Docker; SQLite is available for local development |
+| **Quality** | Pytest, pytest-django, pytest-cov |
+
+## 🚀 Quick start
+
+### Option A: Docker Compose (recommended)
+
+Requirements: Docker Desktop (or Docker Engine) with the Compose plugin.
+
+1. Clone the repository and enter its folder:
+
+   ```bash
+   git clone https://github.com/Arman1263/Hostel-Management-DRF-Porject.git
+   cd Hostel-Management-DRF-Porject
+   ```
+
+2. Create your local environment file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   On Windows PowerShell, use `Copy-Item .env.example .env`. Edit `.env` and replace `SECRET_KEY` and `POSTGRES_PASSWORD` with unique values.
+
+3. Build and start the services:
+
+   ```bash
+   docker compose up --build
+   ```
+
+| Service | Local address |
 |---|---|
 | React dashboard | <http://localhost:3000> |
 | Django API | <http://localhost:8000> |
-| Health check | <http://localhost:8000/api/health/> |
+| API health check | <http://localhost:8000/api/health/> |
 | Django admin | <http://localhost:8000/admin/> |
 
-The backend waits for PostgreSQL, applies migrations, and seeds sample data automatically.
+Compose starts PostgreSQL, applies migrations, and creates local demo data. Stop the services with `Ctrl+C`; run `docker compose down` to remove containers while keeping the database volume. **Do not use the demo accounts or this development startup flow in production.** The current backend startup runs the seed command, which resets demo-account passwords when the service starts.
 
-Stop and remove containers plus the database volume:
+### Option B: Run the backend and frontend separately
 
-```bash
-docker compose down -v
-```
+Requirements: Python 3.12 and Node.js 20 or newer.
 
-### Local Python
+1. Create and activate a Python virtual environment, then install backend dependencies:
 
-Use Python 3.12:
+   ```bash
+   python -m venv .venv
+   ```
 
-```bash
-python -m venv arman
-arman\Scripts\activate
-python -m pip install -r requirements.txt
-copy .env.example .env
-python manage.py migrate
-python manage.py seed_hostel_data
-python manage.py runserver
-```
+   Windows PowerShell:
 
-Set `DB_ENGINE=sqlite` in `.env` for local development. Docker uses PostgreSQL.
+   ```powershell
+   .\.venv\Scripts\Activate.ps1
+   ```
 
-## 🔐 Seeded accounts
+   macOS/Linux:
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@hostel.local` | `AdminPass123!` |
-| Warden | `warden@hostel.local` | `WardenPass123!` |
-| Student | `student@hostel.local` | `StudentPass123!` |
+   ```bash
+   source .venv/bin/activate
+   ```
 
-The seed command is idempotent:
+   Then install packages:
 
-```bash
-python manage.py seed_hostel_data
-```
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
 
-## 🔌 Postman-ready API examples
+2. Set up local settings and the database:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   On Windows PowerShell, use `Copy-Item .env.example .env`. The example configuration uses SQLite for local development.
+
+   ```bash
+   python manage.py migrate
+   python manage.py seed_hostel_data
+   python manage.py runserver
+   ```
+
+3. In a second terminal, install frontend packages and start Vite:
+
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+   Open the Vite URL printed in the terminal (normally <http://localhost:5173>). The API is available at <http://127.0.0.1:8000>.
+
+The seed command creates local sample users and data. Its credentials are development-only; never reuse them in a public deployment.
+
+## 🔌 API overview
 
 Most endpoints require `Authorization: Bearer <access-token>`.
 
-| Role | Method and endpoint | Example JSON body |
-|---|---|---|
-| Any | `POST /api/auth/login/` | `{"email":"student@hostel.local","password":"StudentPass123!"}` |
-| Any | `POST /api/auth/refresh/` | `{"refresh":"<refresh-token>"}` |
-| Any | `POST /api/auth/logout/` | `{"refresh":"<refresh-token>"}` |
-| Authenticated | `GET /api/auth/me/` | No body |
-| Admin | `POST /api/auth/create-student/` | `{"email":"new.student@example.com","full_name":"New Student","password":"StudentPass123!"}` |
-| Admin | `POST /api/auth/create-warden/` | `{"email":"new.warden@example.com","full_name":"New Warden","password":"WardenPass123!"}` |
-| Admin | `POST /api/hostels/` | `{"name":"South Residence","address":"2 Campus Road","capacity":40,"is_active":true}` |
-| Admin | `POST /api/hostels/assign-warden/` | `{"warden":2,"hostel":1}` |
-| Admin or assigned warden | `GET /api/rooms/` | No body |
-| Admin or assigned warden | `POST /api/rooms/` | `{"hostel":1,"room_number":"102","capacity":2,"is_active":true}` |
-| Admin or assigned warden | `POST /api/rooms/allocate/` | `{"student":3,"room":1}` |
-| Admin or assigned warden | `POST /api/rooms/vacate/<student-id>/` | No body |
-| Student | `POST /api/complaints/` | `{"title":"Leaking tap","description":"The bathroom tap is leaking."}` |
-| Student | `GET /api/complaints/` | No body; only owned complaints |
-| Warden | `GET /api/complaints/` | No body; only assigned-hostel complaints |
-| Warden or admin | `PATCH /api/complaints/<id>/` | `{"status":"IN_PROGRESS"}` |
-| Warden or admin | `DELETE /api/complaints/<id>/` | No body |
+| Purpose | Method and endpoint |
+|---|---|
+| Log in and obtain tokens | `POST /api/auth/login/` |
+| Refresh an access token | `POST /api/auth/refresh/` |
+| Log out / blacklist refresh token | `POST /api/auth/logout/` |
+| Read the current user profile | `GET /api/auth/me/` |
+| Manage hostels | `/api/hostels/` |
+| Manage rooms and allocations | `/api/rooms/` |
+| Manage complaints | `/api/complaints/` |
 
-Accepted complaint statuses are `OPEN`, `IN_PROGRESS`, and `RESOLVED`.
+Endpoint access is restricted by role. Students can only access their own scoped records; wardens are limited to their assigned hostel where applicable.
 
-## Running tests
+## 🧪 Tests
 
-Install dependencies with `python -m pip install -r requirements.txt`, then run the test suite and coverage report with:
+Run the suite and coverage report:
 
 ```bash
+python -m pip install -r requirements.txt
 pytest
 ```
 
-By default, local tests use a temporary SQLite test database. To run against PostgreSQL using the Compose service:
+Local tests use SQLite. The PostgreSQL-only concurrency test verifies simultaneous allocation attempts for the last bed:
 
 ```bash
 docker compose run --rm backend pytest
 ```
 
-The PostgreSQL run includes the row-locking concurrency test; it is skipped on SQLite because SQLite does not provide `select_for_update` row locks.
+See [TESTING.md](TESTING.md) for coverage details and intentional exclusions.
 
-## 🗂️ Project layout
+## 🗂️ Repository layout
 
 ```text
 accounts/       Custom user model, authentication, and roles
-hostels/        Hostels and warden assignments
-rooms/          Rooms and student allocations
+announcements/  Hostel announcements
 complaints/     Complaint workflow
-config/         Django project settings and routes
+config/         Django settings and URL routing
 frontend/       React + Vite dashboard
-screenshots/    Dashboard images used in this README
+hostels/        Hostels and warden assignments
+meals/          Meal management
+rooms/          Rooms and student allocations
+screenshots/    Dashboard images used above
+tests/          Pytest API, RBAC, and workflow tests
 ```
+
+## 🔒 Security note
+
+This repository includes a development seed command and a Docker Compose setup intended for local evaluation. Before a public deployment, remove automatic production seeding, create the initial administrator through a secure one-time process, rotate any credentials already used, and configure strong environment secrets, allowed hosts, CORS origins, HTTPS, and database backups.
 
 ---
 
 <div align="center">
-  Built for clearer, simpler hostel operations.
+  Built to make hostel operations clearer and easier.
 </div>
