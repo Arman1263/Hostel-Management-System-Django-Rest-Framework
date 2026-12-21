@@ -6,10 +6,10 @@ This deployment is for a **public portfolio demo with fake data only**. Render's
 
 1. Make sure the deployment-ready code is merged into `main` before creating provider resources.
 2. In Render, create a **Blueprint** from this repository and select the `main` branch. Render reads `render.yaml` to create the free Docker web service and PostgreSQL database.
-3. When prompted, provide a long, unique `SECRET_KEY` and a different new `SEED_ADMIN_PASSWORD` in Render's environment setup. Generate them locally and enter them directly in Render; do not send them in chat or add them to GitHub.
+3. Render generates and stores a unique `SECRET_KEY` and demo admin password for the service. They are never stored in the repository. Manage or rotate `SEED_ADMIN_PASSWORD` in Render's Environment settings; use a password manager if you set a value manually.
 4. After the deploy completes, open `https://<render-service>.onrender.com/api/health/`; the response should be `{"status":"ok"}`.
 
-The API service runs migrations, creates fake demo records with the seed command, collects Django static assets, and starts Gunicorn. WhiteNoise serves the Django admin static assets. The seed command does not contain a default password; the Render environment provides the demo admin password.
+The API service runs migrations, creates fake demo records with the seed command, collects Django static assets, and starts Gunicorn. WhiteNoise serves the Django admin static assets. The seed command contains no default passwords; Render generates the demo admin password and provides it to the service.
 
 ## 2. Deploy the dashboard on Vercel
 

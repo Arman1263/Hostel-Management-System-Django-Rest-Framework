@@ -12,7 +12,7 @@ services:
     healthCheckPath: /api/health/
     envVars:
       - key: SECRET_KEY
-        sync: false
+        generateValue: true
       - key: DJANGO_IN_DOCKER
         value: "1"
       - key: DEBUG
@@ -50,7 +50,7 @@ services:
       - key: SEED_ADMIN_EMAIL
         value: admin@hostel.local
       - key: SEED_ADMIN_PASSWORD
-        sync: false
+        generateValue: true
 
 databases:
   - name: hostel-management-db
