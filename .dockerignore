@@ -1,6 +1,7 @@
 .git
 .gitignore
 .env
+test_data.txt
 arman
 venv
 env

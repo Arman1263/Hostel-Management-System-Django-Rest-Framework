@@ -14,7 +14,7 @@ Role-based hostel management built with **Django REST Framework**, **React**, an
   <img src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL" />
 </p>
 
-[Features](#-features) · [Screenshots](#-screenshots) · [Architecture](#-architecture) · [Run locally](RUN_LOCALLY.md) · [Deploy demo](DEPLOYMENT.md) · [Tests](#-tests)
+[Features](#-features) · [Screenshots](#-screenshots) · [Architecture](#-architecture) · [Run locally](RUN_LOCALLY.md) · [Docker Hub images](DEPLOYMENT.md) · [Tests](#-tests)
 
 </div>
 
