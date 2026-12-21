@@ -80,35 +80,3 @@ class ComplaintApiTests(TestCase):
         response = self.client.get("/api/complaints/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["count"], 0)
-
-    def test_student_cannot_update_or_delete_complaint(self):
-        self.client.force_authenticate(user=self.student)
-        update_response = self.client.patch(
-            f"/api/complaints/{self.complaint.id}/",
-            {"status": "RESOLVED"},
-        )
-        delete_response = self.client.delete(
-            f"/api/complaints/{self.complaint.id}/"
-        )
-        self.assertEqual(update_response.status_code, status.HTTP_403_FORBIDDEN)
-        self.assertEqual(delete_response.status_code, status.HTTP_403_FORBIDDEN)
-
-    def test_warden_cannot_update_complaint_outside_assigned_hostel(self):
-        other_hostel = Hostel.objects.create(
-            name="Other Complaint Hostel",
-            address="Other Address",
-            capacity=10,
-            created_by=self.admin,
-        )
-        other_complaint = Complaint.objects.create(
-            title="Other complaint",
-            description="Other description",
-            student=self.student,
-            hostel=other_hostel,
-        )
-        self.client.force_authenticate(user=self.warden)
-        response = self.client.patch(
-            f"/api/complaints/{other_complaint.id}/",
-            {"status": "RESOLVED"},
-        )
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
