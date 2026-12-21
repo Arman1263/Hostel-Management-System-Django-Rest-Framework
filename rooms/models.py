@@ -24,6 +24,12 @@ class Room(models.Model):
     class Meta:
         unique_together = ("hostel", "room_number")
         ordering = ["hostel_id", "room_number"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(capacity__gt=0),
+                name="room_capacity_positive",
+            )
+        ]
 
     def __str__(self):
         return f"{self.hostel.name} - Room {self.room_number}"

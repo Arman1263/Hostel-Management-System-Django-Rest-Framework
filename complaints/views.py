@@ -2,8 +2,13 @@ from rest_framework.viewsets import ModelViewSet
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import PermissionDenied
 from common.constants import UserRole
+from common.permissions import IsAdminOrWarden, IsStudent
 from .models import Complaint
-from .serializers import ComplaintSerializer, ComplaintCreateSerializer
+from .serializers import (
+    ComplaintSerializer,
+    ComplaintCreateSerializer,
+    ComplaintStatusSerializer,
+)
 
 
 class ComplaintViewSet(ModelViewSet):
@@ -13,7 +18,18 @@ class ComplaintViewSet(ModelViewSet):
     def get_serializer_class(self):
         if self.action == "create":
             return ComplaintCreateSerializer
+        if self.action in {"update", "partial_update"}:
+            return ComplaintStatusSerializer
         return ComplaintSerializer
+
+    def get_permissions(self):
+        if self.action == "create":
+            return [IsStudent()]
+        if self.action in {"update", "partial_update"}:
+            return [IsAdminOrWarden()]
+        if self.action == "destroy":
+            return [IsAdminOrWarden()]
+        return [IsAuthenticated()]
 
 
     def get_queryset(self):

@@ -13,6 +13,12 @@ class RoomSerializer(serializers.ModelSerializer):
     def validate_capacity(self, value):
         if value <= 0:
             raise serializers.ValidationError("Room capacity must be greater than 0")
+        if self.instance is not None:
+            occupancy = self.instance.allocations.count()
+            if value < occupancy:
+                raise serializers.ValidationError(
+                    f"Room capacity cannot be lower than current occupancy ({occupancy})"
+                )
         return value
 
 

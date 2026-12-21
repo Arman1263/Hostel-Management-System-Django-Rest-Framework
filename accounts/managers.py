@@ -16,6 +16,8 @@ class UserManager(BaseUserManager):
     def create_superuser(self, email, password, **extra_fields):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
+        extra_fields.setdefault("full_name", "Administrator")
+        extra_fields.pop("role", None)
 
         return self.create_user(
             email=email,

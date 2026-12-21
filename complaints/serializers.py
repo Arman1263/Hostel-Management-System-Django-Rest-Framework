@@ -37,3 +37,18 @@ class ComplaintSerializer(serializers.ModelSerializer):
 
     def get_student_email(self, obj):
         return obj.student.email
+
+
+class ComplaintStatusSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Complaint
+        fields = ["id", "title", "description", "status", "student", "hostel", "created_at", "updated_at"]
+        read_only_fields = [
+            "id",
+            "title",
+            "description",
+            "student",
+            "hostel",
+            "created_at",
+            "updated_at",
+        ]

@@ -1,0 +1,58 @@
+services:
+  - type: web
+    name: hostel-management-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerCommand: >-
+      sh -c "python manage.py migrate --noinput &&
+      python manage.py seed_hostel_data &&
+      python manage.py collectstatic --noinput &&
+      gunicorn config.wsgi:application --bind 0.0.0.0:10000"
+    healthCheckPath: /api/health/
+    envVars:
+      - key: SECRET_KEY
+        sync: false
+      - key: DJANGO_IN_DOCKER
+        value: "1"
+      - key: DEBUG
+        value: "False"
+      - key: SECURE_SSL_REDIRECT
+        value: "True"
+      - key: SECURE_HSTS_SECONDS
+        value: "31536000"
+      - key: SESSION_COOKIE_SECURE
+        value: "True"
+      - key: CSRF_COOKIE_SECURE
+        value: "True"
+      - key: DB_ENGINE
+        value: postgresql
+      - key: POSTGRES_DB
+        fromDatabase:
+          name: hostel-management-db
+          property: database
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: hostel-management-db
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: hostel-management-db
+          property: password
+      - key: POSTGRES_HOST
+        fromDatabase:
+          name: hostel-management-db
+          property: host
+      - key: POSTGRES_PORT
+        fromDatabase:
+          name: hostel-management-db
+          property: port
+      - key: SEED_ADMIN_EMAIL
+        value: admin@hostel.local
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: hostel-management-db
+    databaseName: hostel_management
+    plan: free

@@ -17,12 +17,13 @@ py -3.12 -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Create a `.env` file in the project folder with:
+Copy the example configuration, then set local development options:
 
-```env
-SECRET_KEY=replace-with-a-random-secret-key
-DEBUG=True
+```powershell
+Copy-Item .env.example .env
 ```
+
+In `.env`, set `DB_ENGINE=sqlite` and `DEBUG=True`. Replace the placeholder secret key with a random local-only value.
 
 Apply database migrations and create an admin login:
 
@@ -45,7 +46,7 @@ In a second PowerShell terminal:
 
 ```powershell
 cd frontend
-npm ci
+npm install
 npm run dev
 ```
 
